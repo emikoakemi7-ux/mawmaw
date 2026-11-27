@@ -24,14 +24,24 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          PROJECT_DIR=$(dirname $(find project -name "settings.gradle*" | head -n 1))
+          SETTINGS_FILE=$(find project -name "settings.gradle*" | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "No settings.gradle found! Files inside zip:"
+            find project -maxdepth 3
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
           cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: "**/app/build/outputs/apk/debug/
-          *.apk"
+          path: "**/app/build/outputs/apk/debug/*.apk"
+          
